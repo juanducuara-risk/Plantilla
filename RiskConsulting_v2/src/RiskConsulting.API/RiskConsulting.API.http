@@ -1,0 +1,6 @@
+@RiskConsulting.API_HostAddress = http://localhost:5166
+
+GET {{RiskConsulting.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
