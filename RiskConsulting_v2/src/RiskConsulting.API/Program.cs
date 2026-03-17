@@ -34,8 +34,7 @@ try
     builder.Services.AddInfrastructure(builder.Configuration);
 
     // ── Manejo global de excepciones ──────────────────────────────────────────
-    builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-    builder.Services.AddProblemDetails();
+    // ExceptionHandlingMiddleware se registra en el pipeline (ver abajo)
 
     // ── Controllers ───────────────────────────────────────────────────────────
     builder.Services.AddControllers();
@@ -110,6 +109,9 @@ try
         await UsuarioSeeder.SeedAsync(db);
     }
 
+    // ── Exception handling (antes de todo el pipeline) ────────────────────────
+    app.UseMiddleware<ExceptionHandlingMiddleware>();
+
     // ── Serilog request logging ───────────────────────────────────────────────
     app.UseSerilogRequestLogging(options =>
     {
@@ -125,7 +127,6 @@ try
         };
     });
 
-    app.UseExceptionHandler();
     app.UseHttpsRedirection();
     app.UseAuthentication();
     app.UseAuthorization();
