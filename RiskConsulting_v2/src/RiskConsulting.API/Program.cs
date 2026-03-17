@@ -7,93 +7,137 @@ using RiskConsulting.Application;
 using RiskConsulting.Infrastructure;
 using RiskConsulting.Infrastructure.Persistence;
 using RiskConsulting.Infrastructure.Persistence.Seeders;
+using Serilog;
 
-var builder = WebApplication.CreateBuilder(args);
+// ── Bootstrap logger: captura errores antes de que el host esté listo ─────────
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
 
-// Capas de aplicación e infraestructura
-builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
+try
+{
+    Log.Information("Iniciando RiskConsulting.API");
 
-// Manejo global de excepciones
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-builder.Services.AddProblemDetails();
+    var builder = WebApplication.CreateBuilder(args);
 
-// Controllers
-builder.Services.AddControllers();
+    // ── Serilog ───────────────────────────────────────────────────────────────
+    builder.Host.UseSerilog((context, services, config) => config
+        .ReadFrom.Configuration(context.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext()
+        .Enrich.WithMachineName()
+        .Enrich.WithEnvironmentName()
+        .Enrich.WithProperty("Application", "RiskConsulting.API"));
 
-// Autenticación JWT
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
+    // ── Capas de aplicación e infraestructura ─────────────────────────────────
+    builder.Services.AddApplication();
+    builder.Services.AddInfrastructure(builder.Configuration);
+
+    // ── Manejo global de excepciones ──────────────────────────────────────────
+    builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+    builder.Services.AddProblemDetails();
+
+    // ── Controllers ───────────────────────────────────────────────────────────
+    builder.Services.AddControllers();
+
+    // ── Autenticación JWT ─────────────────────────────────────────────────────
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
         {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:SecretKey"]!))
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer           = true,
+                ValidateAudience         = true,
+                ValidateLifetime         = true,
+                ValidateIssuerSigningKey = true,
+                ValidIssuer              = builder.Configuration["Jwt:Issuer"],
+                ValidAudience            = builder.Configuration["Jwt:Audience"],
+                IssuerSigningKey         = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(builder.Configuration["Jwt:SecretKey"]!))
+            };
+        });
+
+    // ── Swagger / OpenAPI ─────────────────────────────────────────────────────
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen(c =>
+    {
+        c.SwaggerDoc("v1", new OpenApiInfo
+        {
+            Title       = "RiskConsulting API",
+            Version     = "v1",
+            Description = "API de gestión de formularios KYC - RiskConsulting"
+        });
+
+        var securityScheme = new OpenApiSecurityScheme
+        {
+            Name         = "Authorization",
+            Description  = "Ingresa el token JWT con el prefijo Bearer. Ejemplo: Bearer {token}",
+            In           = ParameterLocation.Header,
+            Type         = SecuritySchemeType.Http,
+            Scheme       = "bearer",
+            BearerFormat = "JWT",
+            Reference    = new OpenApiReference
+            {
+                Type = ReferenceType.SecurityScheme,
+                Id   = JwtBearerDefaults.AuthenticationScheme
+            }
+        };
+
+        c.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, securityScheme);
+        c.AddSecurityRequirement(new OpenApiSecurityRequirement
+        {
+            { securityScheme, [] }
+        });
+    });
+
+    var app = builder.Build();
+
+    // ── Swagger UI ────────────────────────────────────────────────────────────
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "RiskConsulting API v1");
+            c.RoutePrefix = string.Empty;
+        });
+    }
+
+    // ── Seeding inicial ───────────────────────────────────────────────────────
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await UsuarioSeeder.SeedAsync(db);
+    }
+
+    // ── Serilog request logging ───────────────────────────────────────────────
+    app.UseSerilogRequestLogging(options =>
+    {
+        options.MessageTemplate =
+            "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000}ms";
+
+        options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+        {
+            diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value);
+            diagnosticContext.Set("UserAgent",   httpContext.Request.Headers.UserAgent.ToString());
+            diagnosticContext.Set("UserId",      httpContext.User.FindFirst("sub")?.Value ?? "anonymous");
+            diagnosticContext.Set("TraceId",     httpContext.TraceIdentifier);
         };
     });
 
-// Swagger / OpenAPI
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(c =>
-{
-    c.SwaggerDoc("v1", new OpenApiInfo
-    {
-        Title       = "RiskConsulting API",
-        Version     = "v1",
-        Description = "API de gestión de formularios KYC - RiskConsulting"
-    });
+    app.UseExceptionHandler();
+    app.UseHttpsRedirection();
+    app.UseAuthentication();
+    app.UseAuthorization();
+    app.MapControllers();
 
-    var securityScheme = new OpenApiSecurityScheme
-    {
-        Name         = "Authorization",
-        Description  = "Ingresa el token JWT con el prefijo Bearer. Ejemplo: Bearer {token}",
-        In           = ParameterLocation.Header,
-        Type         = SecuritySchemeType.Http,
-        Scheme       = "bearer",
-        BearerFormat = "JWT",
-        Reference = new OpenApiReference
-        {
-            Type = ReferenceType.SecurityScheme,
-            Id   = JwtBearerDefaults.AuthenticationScheme
-        }
-    };
-
-    c.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, securityScheme);
-    c.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        { securityScheme, [] }
-    });
-});
-
-var app = builder.Build();
-
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "RiskConsulting API v1");
-        c.RoutePrefix = string.Empty;
-    });
+    app.Run();
 }
-
-// Seeding inicial
-using (var scope = app.Services.CreateScope())
+catch (Exception ex) when (ex is not HostAbortedException)
 {
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    await UsuarioSeeder.SeedAsync(db);
+    Log.Fatal(ex, "RiskConsulting.API terminó inesperadamente");
 }
-
-app.UseExceptionHandler();
-app.UseHttpsRedirection();
-app.UseAuthentication();
-app.UseAuthorization();
-app.MapControllers();
-
-app.Run();
+finally
+{
+    Log.CloseAndFlush();
+}
