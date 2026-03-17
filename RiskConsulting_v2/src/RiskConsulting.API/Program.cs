@@ -5,6 +5,8 @@ using Microsoft.OpenApi.Models;
 using RiskConsulting.API.Middleware;
 using RiskConsulting.Application;
 using RiskConsulting.Infrastructure;
+using RiskConsulting.Infrastructure.Persistence;
+using RiskConsulting.Infrastructure.Persistence.Seeders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,6 +48,27 @@ builder.Services.AddSwaggerGen(c =>
         Version     = "v1",
         Description = "API de gestión de formularios KYC - RiskConsulting"
     });
+
+    var securityScheme = new OpenApiSecurityScheme
+    {
+        Name         = "Authorization",
+        Description  = "Ingresa el token JWT con el prefijo Bearer. Ejemplo: Bearer {token}",
+        In           = ParameterLocation.Header,
+        Type         = SecuritySchemeType.Http,
+        Scheme       = "bearer",
+        BearerFormat = "JWT",
+        Reference = new OpenApiReference
+        {
+            Type = ReferenceType.SecurityScheme,
+            Id   = JwtBearerDefaults.AuthenticationScheme
+        }
+    };
+
+    c.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, securityScheme);
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        { securityScheme, [] }
+    });
 });
 
 var app = builder.Build();
@@ -58,6 +81,13 @@ if (app.Environment.IsDevelopment())
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "RiskConsulting API v1");
         c.RoutePrefix = string.Empty;
     });
+}
+
+// Seeding inicial
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await UsuarioSeeder.SeedAsync(db);
 }
 
 app.UseExceptionHandler();

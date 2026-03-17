@@ -27,18 +27,49 @@ public class UsuarioRepository : IUsuarioRepository
             .FirstOrDefaultAsync(x => x.Identificacion == identificacion, ct);
     }
 
-    public async Task<IReadOnlyList<Usuario>> GetAllPaginadosAsync(int page, int pageSize, CancellationToken ct)
+    public async Task<Usuario?> GetByIdAsync(int id, CancellationToken ct)
     {
-        return await _context.Usuarios
+        return await _context.Usuarios.FindAsync([id], ct);
+    }
+
+    public async Task<IReadOnlyList<Usuario>> GetAllPaginadosAsync(int page, int pageSize, string? filtro, CancellationToken ct)
+    {
+        var query = _context.Usuarios.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filtro))
+            query = query.Where(u =>
+                u.NombreCompleto.Contains(filtro) ||
+                u.Email.Contains(filtro) ||
+                u.Usuario1.Contains(filtro));
+
+        return await query
             .OrderBy(x => x.NombreCompleto)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(ct);
     }
 
-    public async Task<int> GetTotalCountAsync(CancellationToken ct)
+    public async Task<int> GetTotalCountAsync(string? filtro, CancellationToken ct)
     {
-        return await _context.Usuarios.CountAsync(ct);
+        var query = _context.Usuarios.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filtro))
+            query = query.Where(u =>
+                u.NombreCompleto.Contains(filtro) ||
+                u.Email.Contains(filtro) ||
+                u.Usuario1.Contains(filtro));
+
+        return await query.CountAsync(ct);
+    }
+
+    public async Task<bool> ExisteEmailAsync(string email, CancellationToken ct)
+    {
+        return await _context.Usuarios.AnyAsync(u => u.Email == email, ct);
+    }
+
+    public async Task<bool> ExisteUsernameAsync(string username, CancellationToken ct)
+    {
+        return await _context.Usuarios.AnyAsync(u => u.Usuario1 == username, ct);
     }
 
     public async Task<Usuario> AddAsync(Usuario usuario, CancellationToken ct)

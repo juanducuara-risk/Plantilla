@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using RiskConsulting.Domain.Exceptions;
@@ -18,6 +19,26 @@ public class GlobalExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
+        if (exception is ValidationException validationEx)
+        {
+            httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+
+            var errors = validationEx.Errors
+                .Select(e => new { e.PropertyName, e.ErrorMessage })
+                .ToList();
+
+            var validationProblem = new
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title  = "Error de validación",
+                Errors = errors
+            };
+
+            _logger.LogWarning("Validación fallida: {Errors}", errors);
+            await httpContext.Response.WriteAsJsonAsync(validationProblem, cancellationToken);
+            return true;
+        }
+
         var (statusCode, title) = exception switch
         {
             AccesoNoAutorizadoException => (StatusCodes.Status401Unauthorized, "No autorizado"),

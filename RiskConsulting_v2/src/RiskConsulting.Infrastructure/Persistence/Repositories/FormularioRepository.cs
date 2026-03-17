@@ -39,6 +39,27 @@ public class FormularioRepository : IFormularioRepository
             .ToListAsync(ct);
     }
 
+    public async Task<IReadOnlyList<FormularioDatosBasicos>> GetPaginadosAsync(
+        int? idUsuario, int? idEstado, int page, int pageSize, CancellationToken ct)
+    {
+        var query = _context.FormulariosDatosBasicos
+            .Include(x => x.PersonaNatural)
+            .Include(x => x.PersonaJuridica)
+            .AsQueryable();
+
+        if (idUsuario.HasValue)
+            query = query.Where(x => x.IdUsuarioCreador == idUsuario.Value);
+
+        if (idEstado.HasValue)
+            query = query.Where(x => x.IdEstado == idEstado.Value);
+
+        return await query
+            .OrderByDescending(x => x.FechaModificacion)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+    }
+
     public async Task<bool> ExisteDocumentoActivoAsync(string documento, int idTipoFormulario, CancellationToken ct)
     {
         const int estadoRechazado = 8;

@@ -28,6 +28,10 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
             .HasMaxLength(200)
             .IsRequired();
 
+        builder.Property(x => x.IdRol)
+            .HasColumnName("IdRol")
+            .IsRequired();
+
         builder.Property(x => x.Activo)
             .HasColumnName("Estado");
 
