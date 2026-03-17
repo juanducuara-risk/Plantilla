@@ -2,7 +2,7 @@ using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using RiskConsulting.API.Common;
+using RiskConsulting.Application.Common.Models;
 using RiskConsulting.API.Controllers.v1.Requests;
 using RiskConsulting.Application.Formularios.Commands.AprobarFormulario;
 using RiskConsulting.Application.Formularios.Commands.CrearFormulario;
@@ -40,7 +40,7 @@ public sealed class FormulariosController : ControllerBase
         var result = await _sender.Send(
             new GetFormulariosUsuarioQuery(idUsuario, idRol, idEstadoFiltro, page, pageSize), ct);
 
-        return Ok(ApiResponse<List<FormularioSummaryDto>>.Ok(result));
+        return Ok(ApiResponse.Ok(result));
     }
 
     [HttpGet("{id:int}")]
@@ -54,7 +54,7 @@ public sealed class FormulariosController : ControllerBase
         var result = await _sender.Send(
             new GetFormularioPorIdQuery(id, idUsuario, idRol), ct);
 
-        return Ok(ApiResponse<FormularioDetalleDto>.Ok(result));
+        return Ok(ApiResponse.Ok(result));
     }
 
     [HttpPost]
@@ -78,7 +78,7 @@ public sealed class FormulariosController : ControllerBase
         return CreatedAtAction(
             nameof(GetPorId),
             new { id = result.IdFormulario },
-            ApiResponse<FormularioSummaryDto>.Ok(result, "Formulario creado exitosamente."));
+            ApiResponse.Ok(result));
     }
 
     [HttpPatch("{id:int}/enviar-revision")]
@@ -91,7 +91,7 @@ public sealed class FormulariosController : ControllerBase
 
         var result = await _sender.Send(new EnviarARevisionCommand(id, idUsuario), ct);
 
-        return Ok(ApiResponse<FormularioSummaryDto>.Ok(result));
+        return Ok(ApiResponse.Ok(result));
     }
 
     [HttpPatch("{id:int}/aprobar")]
@@ -104,7 +104,7 @@ public sealed class FormulariosController : ControllerBase
 
         var result = await _sender.Send(new AprobarFormularioCommand(id, idUsuario, idRol), ct);
 
-        return Ok(ApiResponse<FormularioSummaryDto>.Ok(result));
+        return Ok(ApiResponse.Ok(result));
     }
 
     [HttpPatch("{id:int}/rechazar")]
@@ -122,7 +122,7 @@ public sealed class FormulariosController : ControllerBase
         var result = await _sender.Send(
             new RechazarFormularioCommand(id, idUsuario, request.MotivoRechazo), ct);
 
-        return Ok(ApiResponse<FormularioSummaryDto>.Ok(result));
+        return Ok(ApiResponse.Ok(result));
     }
 
     // ── helpers ────────────────────────────────────────────────────────────────

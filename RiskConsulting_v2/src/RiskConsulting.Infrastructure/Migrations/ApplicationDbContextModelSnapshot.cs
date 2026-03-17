@@ -172,6 +172,85 @@ namespace RiskConsulting.Infrastructure.Migrations
                     b.ToTable("PersonaNatural", (string)null);
                 });
 
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Scoring.ScoringRiesgo", b =>
+                {
+                    b.Property<int>("IdScoring")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdScoring"));
+
+                    b.Property<int>("ActividadEconomicaPTEE")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ActividadEconomicaSAGRILAFT")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AnalisisPEPPTEE")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AnalisisPEPSAGRILAFT")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AntiguedadPTEE")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AntiguedadSAGRILAFT")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CiudadPTEE")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CiudadSAGRILAFT")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCalculo")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IdFormulario")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ListasInternacionalesPTEE")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ListasInternacionalesSAGRILAFT")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NacionalidadPTEE")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NacionalidadSAGRILAFT")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PrensaNegativaPTEE")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PrensaNegativaSAGRILAFT")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TipoSociedadPTEE")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TipoSociedadSAGRILAFT")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalPTEE")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalRiesgo")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalSAGRILAFT")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdScoring");
+
+                    b.HasIndex("IdFormulario")
+                        .IsUnique();
+
+                    b.ToTable("ScoringRiesgo", (string)null);
+                });
+
             modelBuilder.Entity("RiskConsulting.Domain.Entities.Usuarios.RefreshToken", b =>
                 {
                     b.Property<int>("Id")

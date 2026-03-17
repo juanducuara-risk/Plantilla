@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using RiskConsulting.Application.Auth.Commands.Login;
 using RiskConsulting.Application.Auth.Commands.RefreshToken;
 using RiskConsulting.Application.Auth.Dtos;
+using RiskConsulting.Application.Common.Models;
 using RiskConsulting.Domain.Interfaces;
 
 namespace RiskConsulting.API.Controllers.v1;
@@ -24,26 +25,26 @@ public class AuthController : ControllerBase
 
     [AllowAnonymous]
     [HttpPost("login")]
-    [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login(
         [FromBody] LoginCommand command,
         CancellationToken ct)
     {
         var result = await _sender.Send(command, ct);
-        return Ok(result);
+        return Ok(ApiResponse.Ok(result));
     }
 
     [AllowAnonymous]
     [HttpPost("refresh")]
-    [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Refresh(
         [FromBody] RefreshTokenCommand command,
         CancellationToken ct)
     {
         var result = await _sender.Send(command, ct);
-        return Ok(result);
+        return Ok(ApiResponse.Ok(result));
     }
 
     [Authorize]

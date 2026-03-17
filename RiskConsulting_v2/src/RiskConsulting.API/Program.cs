@@ -7,7 +7,11 @@ using RiskConsulting.Application;
 using RiskConsulting.Infrastructure;
 using RiskConsulting.Infrastructure.Persistence;
 using RiskConsulting.Infrastructure.Persistence.Seeders;
+using QuestPDF.Infrastructure;
 using Serilog;
+
+// ── QuestPDF Community license ────────────────────────────────────────────────
+QuestPDF.Settings.License = LicenseType.Community;
 
 // ── Bootstrap logger: captura errores antes de que el host esté listo ─────────
 Log.Logger = new LoggerConfiguration()

@@ -70,6 +70,12 @@ public class ExceptionHandlingMiddleware
                     ane.Message,
                     (IDictionary<string, string[]>?)null),
 
+                ExternalServiceException ese => (
+                    StatusCodes.Status502BadGateway,
+                    ese.ErrorCode,
+                    ese.Message,
+                    (IDictionary<string, string[]>?)null),
+
                 _ => (
                     StatusCodes.Status500InternalServerError,
                     "INTERNAL_ERROR",

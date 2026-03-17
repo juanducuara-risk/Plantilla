@@ -2,7 +2,7 @@ using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using RiskConsulting.API.Common;
+using RiskConsulting.Application.Common.Models;
 using RiskConsulting.API.Controllers.v1.Requests;
 using RiskConsulting.Application.Usuarios.Commands.CambiarContrasenia;
 using RiskConsulting.Application.Usuarios.Commands.CrearUsuario;
@@ -36,7 +36,7 @@ public sealed class UsuariosController : ControllerBase
         CancellationToken ct = default)
     {
         var result = await _sender.Send(new GetUsuariosPaginadosQuery(page, pageSize, filtro), ct);
-        return Ok(ApiResponse<UsuariosPaginadosResult>.Ok(result));
+        return Ok(ApiResponse.Ok(result));
     }
 
     [HttpPost]
@@ -49,8 +49,7 @@ public sealed class UsuariosController : ControllerBase
         CancellationToken ct = default)
     {
         var result = await _sender.Send(command, ct);
-        return CreatedAtAction(nameof(GetPaginados),
-            ApiResponse<UsuarioSummaryDto>.Ok(result, "Usuario creado exitosamente."));
+        return CreatedAtAction(nameof(GetPaginados), null, ApiResponse.Ok(result));
     }
 
     [HttpPut("{id:int}/contrasenia")]

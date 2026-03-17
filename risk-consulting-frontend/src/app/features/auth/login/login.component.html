@@ -1,0 +1,65 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-100">
+  <mat-card class="w-full max-w-md shadow-lg">
+    <mat-card-header class="justify-center pb-4">
+      <mat-card-title class="text-2xl font-semibold text-gray-800">
+        Risk Consulting KYC
+      </mat-card-title>
+      <mat-card-subtitle class="text-center">
+        Ingrese sus credenciales para continuar
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Usuario o identificación</mat-label>
+          <input matInput formControlName="usuarioOIdentificacion"
+                 autocomplete="username" />
+          @if (form.controls.usuarioOIdentificacion.invalid &&
+               form.controls.usuarioOIdentificacion.touched) {
+            <mat-error>Este campo es requerido</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Contraseña</mat-label>
+          <input matInput [type]="ocultarPassword() ? 'password' : 'text'"
+                 formControlName="password"
+                 autocomplete="current-password" />
+          <button mat-icon-button matSuffix type="button"
+                  (click)="ocultarPassword.set(!ocultarPassword())"
+                  [attr.aria-label]="ocultarPassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+            <mat-icon>{{ ocultarPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (form.controls.password.invalid && form.controls.password.touched) {
+            <mat-error>Este campo es requerido</mat-error>
+          }
+        </mat-form-field>
+
+        @if (errorMessage()) {
+          <div class="bg-red-50 border border-red-300 text-red-700 rounded px-4 py-3 text-sm">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <button mat-flat-button color="primary"
+                type="submit"
+                class="w-full h-12 text-base"
+                [disabled]="cargando()">
+          @if (cargando()) {
+            <mat-spinner diameter="20" class="inline-block mr-2" />
+          }
+          Ingresar
+        </button>
+
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions class="justify-center">
+      <a mat-button routerLink="/auth/recuperar-contrasenia" class="text-sm text-gray-600">
+        ¿Olvidó su contraseña?
+      </a>
+    </mat-card-actions>
+  </mat-card>
+</div>
