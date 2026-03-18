@@ -1,0 +1,74 @@
+version: '3.9'
+
+services:
+
+  # ── API Backend ─────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: src/RiskConsulting.API/Dockerfile
+    container_name: riskconsulting-api
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ConnectionStrings__DefaultConnection: >
+        Server=sqlserver,1433;Database=F-KYC-Cosmeticossamy-Pruebas;
+        User Id=sa;Password=${SQL_SA_PASSWORD};
+        TrustServerCertificate=True;
+      Jwt__Key: ${JWT_KEY}
+      Jwt__Issuer: RiskConsulting
+      Jwt__Audience: RiskConsultingUsers
+      Email__Host: ${EMAIL_HOST}
+      Email__Port: ${EMAIL_PORT}
+      Email__Username: ${EMAIL_USERNAME}
+      Email__Password: ${EMAIL_PASSWORD}
+      Email__From: ${EMAIL_FROM}
+      Email__FromName: RiskConsulting KYC
+      Inspektor__BaseUrl: ${INSPEKTOR_BASE_URL}
+      Inspektor__ApiKey: ${INSPEKTOR_API_KEY}
+      Bizagi__Habilitado: "false"
+    volumes:
+      - api-logs:/app/logs
+      - api-storage:/app/storage
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ── Frontend Angular ────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ../risk-consulting-frontend
+      dockerfile: Dockerfile
+    container_name: riskconsulting-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # ── SQL Server ──────────────────────────────────────────────────────────────
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: riskconsulting-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: ${SQL_SA_PASSWORD}
+      MSSQL_PID: Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "${SQL_SA_PASSWORD}" -Q "SELECT 1" || exit 1
+      interval: 10s
+      retries: 10
+      start_period: 30s
+      timeout: 5s
+    restart: unless-stopped
+
+volumes:
+  sqlserver-data:
+  api-logs:
+  api-storage:

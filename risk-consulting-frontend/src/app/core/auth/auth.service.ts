@@ -19,7 +19,7 @@ export class AuthService {
 
   // ── Estado reactivo ───────────────────────────────────────────────────────
 
-  private currentUser = signal<UsuarioPerfil | null>(null);
+  readonly currentUser     = signal<UsuarioPerfil | null>(null);
 
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
   readonly currentRol      = computed(() => this.currentUser()?.rol ?? null);

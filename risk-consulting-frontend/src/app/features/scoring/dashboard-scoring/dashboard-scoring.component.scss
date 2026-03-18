@@ -1,0 +1,228 @@
+.scoring-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+// ── Header ─────────────────────────────────────────────────────────────────
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1E293B;
+  margin: 0;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: #64748B;
+  margin: 4px 0 0;
+}
+
+.refresh-btn {
+  color: #64748B;
+  border-color: #E2E8F0;
+}
+
+// ── Estados ────────────────────────────────────────────────────────────────
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: 64px 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 64px 0;
+  color: #94A3B8;
+
+  mat-icon {
+    font-size: 56px;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 12px;
+    color: #CBD5E1;
+  }
+
+  p { font-size: 15px; margin: 0; }
+}
+
+// ── Tabla ─────────────────────────────────────────────────────────────────
+.table-card {
+  background: #FFFFFF;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.scoring-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  thead tr {
+    background-color: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748B;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #F1F5F9;
+    transition: background 0.15s;
+
+    &:hover { background-color: #F8FAFC; }
+    &:last-child { border-bottom: none; }
+  }
+
+  td {
+    padding: 12px 16px;
+    color: #1E293B;
+    vertical-align: middle;
+  }
+}
+
+.id-cell   { font-family: monospace; color: #94A3B8; }
+.name-cell { font-weight: 500; }
+.date-cell { color: #64748B; }
+.text-right { text-align: right; }
+
+// ── Scoring result ─────────────────────────────────────────────────────────
+.scoring-cell { min-width: 160px; }
+
+.scoring-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nivel-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nivel-bajo     { background: #DCFCE7; color: #166534; }
+.nivel-medio    { background: #FEF9C3; color: #713F12; }
+.nivel-alto     { background: #FFEDD5; color: #C2410C; }
+.nivel-muy-alto { background: #FEE2E2; color: #991B1B; }
+
+.puntajes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #64748B;
+}
+
+.puntaje-item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.puntaje-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94A3B8;
+  margin-right: 1px;
+}
+
+.puntaje-sep { color: #CBD5E1; }
+
+.sin-scoring {
+  font-size: 12px;
+  color: #94A3B8;
+  font-style: italic;
+}
+
+// ── Actions ────────────────────────────────────────────────────────────────
+.actions-cell { text-align: right; }
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.pdf-btn { color: #EF4444 !important; }
+
+// ── Factores row ───────────────────────────────────────────────────────────
+.factores-row td {
+  padding: 0 16px 12px;
+  background-color: #FAFBFC;
+}
+
+.factores-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.factores-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748B;
+  white-space: nowrap;
+}
+
+.factores-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.factor-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: default;
+}
+
+.factor-nombre {
+  font-size: 11px;
+  color: #475569;
+}
+
+.factor-puntaje {
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 16px;
+  text-align: center;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+.nivel-puntaje-1 { background: #DCFCE7; color: #166534; }
+.nivel-puntaje-2 { background: #FEF9C3; color: #713F12; }
+.nivel-puntaje-3 { background: #FFEDD5; color: #C2410C; }
+.nivel-puntaje-4 { background: #FEE2E2; color: #991B1B; }
+
+.fecha-calculo {
+  margin-left: auto;
+  font-size: 11px;
+  color: #94A3B8;
+  white-space: nowrap;
+}

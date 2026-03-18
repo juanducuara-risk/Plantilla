@@ -19,6 +19,10 @@ public class FormularioRepository : IFormularioRepository
         return await _context.FormulariosDatosBasicos
             .Include(x => x.PersonaNatural)
             .Include(x => x.PersonaJuridica)
+            .Include(x => x.InformacionFinanciera)
+            .Include(x => x.InformacionPep).ThenInclude(p => p!.Familiares)
+            .Include(x => x.Accionistas)
+            .Include(x => x.DeclaracionesFormulario).ThenInclude(d => d.TipoDeclaracion)
             .FirstOrDefaultAsync(x => x.IdFormulario == id, ct);
     }
 

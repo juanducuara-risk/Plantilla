@@ -16,6 +16,10 @@ public sealed record FormularioDetalleDto(
     bool EsEditable,
     PersonaNaturalDto? PersonaNatural,
     PersonaJuridicaDto? PersonaJuridica,
+    InformacionFinancieraDto? InformacionFinanciera,
+    InformacionPepDto? InformacionPep,
+    IReadOnlyList<AccionistaDto> Accionistas,
+    IReadOnlyList<DeclaracionFormularioDto> Declaraciones,
     string? MotivoRechazo)
 {
     public static FormularioDetalleDto FromEntity(FormularioDatosBasicos f) =>
@@ -30,6 +34,7 @@ public sealed record FormularioDetalleDto(
             FechaCreacion:         f.FechaCreacion,
             FechaUltimaModificacion: f.FechaModificacion,
             EsEditable:            f.IdEstado == (int)EstadoFormularioEnum.Guardado ||
+                                   f.IdEstado == (int)EstadoFormularioEnum.RevisionContraparte ||
                                    f.IdEstado == (int)EstadoFormularioEnum.Corregido,
             PersonaNatural:        f.PersonaNatural is not null
                                        ? PersonaNaturalDto.FromEntity(f.PersonaNatural)
@@ -37,6 +42,14 @@ public sealed record FormularioDetalleDto(
             PersonaJuridica:       f.PersonaJuridica is not null
                                        ? PersonaJuridicaDto.FromEntity(f.PersonaJuridica)
                                        : null,
+            InformacionFinanciera: f.InformacionFinanciera is not null
+                                       ? InformacionFinancieraDto.FromEntity(f.InformacionFinanciera)
+                                       : null,
+            InformacionPep:        f.InformacionPep is not null
+                                       ? InformacionPepDto.FromEntity(f.InformacionPep)
+                                       : null,
+            Accionistas:           f.Accionistas.Select(AccionistaDto.FromEntity).ToList(),
+            Declaraciones:         f.DeclaracionesFormulario.Select(DeclaracionFormularioDto.FromEntity).ToList(),
             MotivoRechazo:         f.MotivoRechazo);
 
     private static string BuildNombreCompleto(FormularioDatosBasicos f)

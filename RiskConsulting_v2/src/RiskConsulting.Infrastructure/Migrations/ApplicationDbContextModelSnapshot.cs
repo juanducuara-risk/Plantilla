@@ -22,6 +22,179 @@ namespace RiskConsulting.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Declaraciones.DeclaracionFormulario", b =>
+                {
+                    b.Property<int>("IdDeclaracionFormulario")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdDeclaracionFormulario"));
+
+                    b.Property<bool>("Aceptada")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("FechaAceptacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IdFormulario")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdTipoDeclaracion")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdDeclaracionFormulario");
+
+                    b.HasIndex("IdFormulario");
+
+                    b.HasIndex("IdTipoDeclaracion");
+
+                    b.ToTable("DeclaracionFormulario", (string)null);
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Declaraciones.TipoDeclaracion", b =>
+                {
+                    b.Property<int>("IdTipoDeclaracion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdTipoDeclaracion"));
+
+                    b.Property<bool>("Activa")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<bool>("EsObligatoria")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("IdTipoDeclaracion");
+
+                    b.ToTable("TipoDeclaracion", (string)null);
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.Accionista", b =>
+                {
+                    b.Property<int>("IdAccionista")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdAccionista"));
+
+                    b.Property<string>("Cargo")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Documento")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("EsRepresentanteLegal")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("IdFormulario")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdTipoDocumento")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NombreCompleto")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal>("PorcentajeParticipacion")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("IdAccionista");
+
+                    b.HasIndex("IdFormulario");
+
+                    b.ToTable("Accionista", (string)null);
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.BeneficiarioFinal", b =>
+                {
+                    b.Property<int>("IdBeneficiario")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdBeneficiario"));
+
+                    b.Property<string>("Documento")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("IdFormulario")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdTipoDocumento")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NombreCompleto")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal>("PorcentajeControl")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("IdBeneficiario");
+
+                    b.HasIndex("IdFormulario");
+
+                    b.ToTable("BeneficiarioFinal", (string)null);
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.FamiliarPep", b =>
+                {
+                    b.Property<int>("IdFamiliarPep")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdFamiliarPep"));
+
+                    b.Property<string>("CargoPep")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Documento")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("IdInfoPep")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NombreCompleto")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Parentesco")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("IdFamiliarPep");
+
+                    b.HasIndex("IdInfoPep");
+
+                    b.ToTable("FamiliarPep", (string)null);
+                });
+
             modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.FormularioDatosBasicos", b =>
                 {
                     b.Property<int>("IdFormulario")
@@ -59,12 +232,151 @@ namespace RiskConsulting.Infrastructure.Migrations
                     b.Property<int?>("IdValidador")
                         .HasColumnType("int");
 
+                    b.Property<int?>("InformacionFinancieraIdInfoFinanciera")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("InformacionPepIdInfoPep")
+                        .HasColumnType("int");
+
                     b.Property<string>("MotivoRechazo")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("IdFormulario");
 
+                    b.HasIndex("InformacionFinancieraIdInfoFinanciera");
+
+                    b.HasIndex("InformacionPepIdInfoPep");
+
                     b.ToTable("FormularioDatosBasicos", (string)null);
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.HistorialEstadoFormulario", b =>
+                {
+                    b.Property<int>("IdHistorial")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdHistorial"));
+
+                    b.Property<int>("EstadoAnterior")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EstadoNuevo")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCambio")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IdFormulario")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IdUsuario")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NombreUsuario")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.HasKey("IdHistorial");
+
+                    b.HasIndex("IdFormulario");
+
+                    b.ToTable("HistorialEstadoFormulario", (string)null);
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.InformacionFinanciera", b =>
+                {
+                    b.Property<int>("IdInfoFinanciera")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdInfoFinanciera"));
+
+                    b.Property<string>("ActividadEconomica")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<decimal?>("EgresosMensuales")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("FuenteIngresos")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("IdFormulario")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("IngresosMensuales")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("MonedaExtranjera")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal?>("MontoOperacionesEfectivo")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MontoOperacionesME")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Patrimonio")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("RealizaOperacionesEfectivo")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RealizaOperacionesMonedaExtranjera")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("TotalActivos")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("TotalPasivos")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("IdInfoFinanciera");
+
+                    b.HasIndex("IdFormulario")
+                        .IsUnique();
+
+                    b.ToTable("InformacionFinanciera", (string)null);
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.InformacionPep", b =>
+                {
+                    b.Property<int>("IdInfoPep")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdInfoPep"));
+
+                    b.Property<string>("CargoPep")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("EntidadPep")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("EsPep")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("IdFormulario")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("TieneFamiliaresPep")
+                        .HasColumnType("bit");
+
+                    b.HasKey("IdInfoPep");
+
+                    b.HasIndex("IdFormulario")
+                        .IsUnique();
+
+                    b.ToTable("InformacionPep", (string)null);
                 });
 
             modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.PersonaJuridica", b =>
@@ -102,6 +414,9 @@ namespace RiskConsulting.Infrastructure.Migrations
                         .HasColumnType("nvarchar(300)");
 
                     b.Property<string>("Telefono")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TipoSociedad")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("IdPersonaJuridica");
@@ -382,6 +697,104 @@ namespace RiskConsulting.Infrastructure.Migrations
                     b.ToTable("Form_RegisterUsers", (string)null);
                 });
 
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Declaraciones.DeclaracionFormulario", b =>
+                {
+                    b.HasOne("RiskConsulting.Domain.Entities.Formularios.FormularioDatosBasicos", null)
+                        .WithMany("DeclaracionesFormulario")
+                        .HasForeignKey("IdFormulario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RiskConsulting.Domain.Entities.Declaraciones.TipoDeclaracion", "TipoDeclaracion")
+                        .WithMany()
+                        .HasForeignKey("IdTipoDeclaracion")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TipoDeclaracion");
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.Accionista", b =>
+                {
+                    b.HasOne("RiskConsulting.Domain.Entities.Formularios.FormularioDatosBasicos", "Formulario")
+                        .WithMany("Accionistas")
+                        .HasForeignKey("IdFormulario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Formulario");
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.BeneficiarioFinal", b =>
+                {
+                    b.HasOne("RiskConsulting.Domain.Entities.Formularios.FormularioDatosBasicos", "Formulario")
+                        .WithMany()
+                        .HasForeignKey("IdFormulario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Formulario");
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.FamiliarPep", b =>
+                {
+                    b.HasOne("RiskConsulting.Domain.Entities.Formularios.InformacionPep", "InformacionPep")
+                        .WithMany("Familiares")
+                        .HasForeignKey("IdInfoPep")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("InformacionPep");
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.FormularioDatosBasicos", b =>
+                {
+                    b.HasOne("RiskConsulting.Domain.Entities.Formularios.InformacionFinanciera", "InformacionFinanciera")
+                        .WithMany()
+                        .HasForeignKey("InformacionFinancieraIdInfoFinanciera");
+
+                    b.HasOne("RiskConsulting.Domain.Entities.Formularios.InformacionPep", "InformacionPep")
+                        .WithMany()
+                        .HasForeignKey("InformacionPepIdInfoPep");
+
+                    b.Navigation("InformacionFinanciera");
+
+                    b.Navigation("InformacionPep");
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.HistorialEstadoFormulario", b =>
+                {
+                    b.HasOne("RiskConsulting.Domain.Entities.Formularios.FormularioDatosBasicos", "Formulario")
+                        .WithMany()
+                        .HasForeignKey("IdFormulario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Formulario");
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.InformacionFinanciera", b =>
+                {
+                    b.HasOne("RiskConsulting.Domain.Entities.Formularios.FormularioDatosBasicos", "Formulario")
+                        .WithOne()
+                        .HasForeignKey("RiskConsulting.Domain.Entities.Formularios.InformacionFinanciera", "IdFormulario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Formulario");
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.InformacionPep", b =>
+                {
+                    b.HasOne("RiskConsulting.Domain.Entities.Formularios.FormularioDatosBasicos", "Formulario")
+                        .WithOne()
+                        .HasForeignKey("RiskConsulting.Domain.Entities.Formularios.InformacionPep", "IdFormulario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Formulario");
+                });
+
             modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.PersonaJuridica", b =>
                 {
                     b.HasOne("RiskConsulting.Domain.Entities.Formularios.FormularioDatosBasicos", "Formulario")
@@ -406,9 +819,18 @@ namespace RiskConsulting.Infrastructure.Migrations
 
             modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.FormularioDatosBasicos", b =>
                 {
+                    b.Navigation("Accionistas");
+
+                    b.Navigation("DeclaracionesFormulario");
+
                     b.Navigation("PersonaJuridica");
 
                     b.Navigation("PersonaNatural");
+                });
+
+            modelBuilder.Entity("RiskConsulting.Domain.Entities.Formularios.InformacionPep", b =>
+                {
+                    b.Navigation("Familiares");
                 });
 #pragma warning restore 612, 618
         }

@@ -10,20 +10,27 @@ public static class UsuarioSeeder
         if (context.Usuarios.Any())
             return;
 
-        var passwordHash = BCrypt.Net.BCrypt.HashPassword("Admin123!", workFactor: 12);
-
-        var admin = new Usuario
+        var usuarios = new List<(string Nombre, string User, string Email, RolEnum Rol, string Password)>
         {
-            NombreCompleto = "Administrador",
-            Usuario1       = "admin",
-            Email          = "admin@riskconsulting.com",
-            PasswordHash   = passwordHash,
-            IdRol          = (int)RolEnum.Administrador,
-            Activo         = true,
-            FechaCreacion  = DateTime.UtcNow
+            ("Administrador",          "admin",       "admin@riskconsulting.com",       RolEnum.Administrador,        "Admin123!"),
+            ("Juan Pérez",             "jperez",      "jperez@riskconsulting.com",       RolEnum.VerificadorDM,        "VerifDM123!"),
+            ("María González",         "mgonzalez",   "mgonzalez@riskconsulting.com",    RolEnum.VerificadorDM,        "VerifDM123!"),
+            ("Carlos Ramírez",         "cramirez",    "cramirez@riskconsulting.com",     RolEnum.VerificadorCompliance, "Compliance123!"),
+            ("Ana Torres",             "atorres",     "atorres@riskconsulting.com",      RolEnum.VerificadorCompliance, "Compliance123!"),
         };
 
-        context.Usuarios.Add(admin);
+        var entidades = usuarios.Select(u => new Usuario
+        {
+            NombreCompleto = u.Nombre,
+            Usuario1       = u.User,
+            Email          = u.Email,
+            PasswordHash   = BCrypt.Net.BCrypt.HashPassword(u.Password, workFactor: 12),
+            IdRol          = (int)u.Rol,
+            Activo         = true,
+            FechaCreacion  = DateTime.UtcNow,
+        });
+
+        context.Usuarios.AddRange(entidades);
         await context.SaveChangesAsync();
     }
 }

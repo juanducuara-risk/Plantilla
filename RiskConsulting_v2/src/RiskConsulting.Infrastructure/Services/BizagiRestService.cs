@@ -1,110 +1,58 @@
-using System.Diagnostics;
-using System.Net.Http.Headers;
-using System.Text;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using RiskConsulting.Application.Common.Interfaces;
-using RiskConsulting.Domain.Exceptions;
 
 namespace RiskConsulting.Infrastructure.Services;
 
+/// <summary>
+/// Stub de Bizagi BPM. No activo en Cosméticos Samy.
+/// Cuando se requiera, crear BizagiHttpService con la implementación REST real
+/// y reemplazar el registro en DependencyInjection sin cambiar IBizagiService.
+/// </summary>
 public class BizagiRestService : IBizagiService
 {
-    private readonly HttpClient                      _http;
-    private readonly ILogger<BizagiRestService>      _logger;
-    private readonly string                          _usuario;
-    private readonly string                          _password;
+    private readonly ILogger<BizagiRestService> _logger;
+    private readonly bool                       _habilitado;
 
     public BizagiRestService(
-        IHttpClientFactory              factory,
-        IConfiguration                  configuration,
-        ILogger<BizagiRestService>      logger)
+        IConfiguration              configuration,
+        ILogger<BizagiRestService>  logger)
     {
-        _http     = factory.CreateClient("Bizagi");
-        _logger   = logger;
-        _usuario  = configuration["Bizagi:Usuario"]  ?? string.Empty;
-        _password = configuration["Bizagi:Password"] ?? string.Empty;
+        _logger     = logger;
+        _habilitado = configuration.GetValue<bool>("Bizagi:Habilitado");
     }
 
     public Task IniciarFlujoAprobacionAsync(int idFormulario, string tipoFormulario, CancellationToken ct = default)
     {
-        var payload = new { idFormulario, tipoFormulario };
-        return EjecutarAsync("POST", "process/start", payload, "IniciarFlujoAprobacion", ct);
+        if (!_habilitado)
+        {
+            _logger.LogInformation("Bizagi deshabilitado. Acción omitida: {Metodo}", nameof(IniciarFlujoAprobacionAsync));
+            return Task.CompletedTask;
+        }
+
+        // TODO: implementar cuando Bizagi se active en este cliente
+        return Task.CompletedTask;
     }
 
     public Task NotificarAprobacionAsync(int idFormulario, CancellationToken ct = default)
     {
-        var payload = new { idFormulario, estado = "APROBADO" };
-        return EjecutarAsync("POST", "process/notify", payload, "NotificarAprobacion", ct);
+        if (!_habilitado)
+        {
+            _logger.LogInformation("Bizagi deshabilitado. Acción omitida: {Metodo}", nameof(NotificarAprobacionAsync));
+            return Task.CompletedTask;
+        }
+
+        return Task.CompletedTask;
     }
 
     public Task NotificarRechazoAsync(int idFormulario, string motivo, CancellationToken ct = default)
     {
-        var payload = new { idFormulario, estado = "RECHAZADO", motivo };
-        return EjecutarAsync("POST", "process/notify", payload, "NotificarRechazo", ct);
-    }
-
-    // ── Núcleo ────────────────────────────────────────────────────────────────
-
-    private async Task EjecutarAsync(
-        string            metodo,
-        string            endpoint,
-        object            payload,
-        string            operacion,
-        CancellationToken ct)
-    {
-        var sw = Stopwatch.StartNew();
-        try
+        if (!_habilitado)
         {
-            var request = new HttpRequestMessage(new HttpMethod(metodo), endpoint);
-            AgregarBasicAuth(request);
-            request.Content = System.Net.Http.Json.JsonContent.Create(payload);
-
-            var response = await _http.SendAsync(request, ct);
-            sw.Stop();
-
-            _logger.LogInformation(
-                "Bizagi [{Operacion}] — HTTP {StatusCode} en {ElapsedMs}ms",
-                operacion, (int)response.StatusCode, sw.ElapsedMilliseconds);
-
-            if (!response.IsSuccessStatusCode)
-                throw new ExternalServiceException(
-                    "BIZAGI_UNAVAILABLE",
-                    $"Bizagi respondió con HTTP {(int)response.StatusCode} en [{operacion}].");
+            _logger.LogInformation("Bizagi deshabilitado. Acción omitida: {Metodo}", nameof(NotificarRechazoAsync));
+            return Task.CompletedTask;
         }
-        catch (ExternalServiceException)
-        {
-            throw;
-        }
-        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
-        {
-            sw.Stop();
-            _logger.LogWarning(ex,
-                "Bizagi [{Operacion}] timeout ({ElapsedMs}ms)",
-                operacion, sw.ElapsedMilliseconds);
 
-            throw new ExternalServiceException(
-                "BIZAGI_UNAVAILABLE",
-                "El BPM Bizagi no respondió.", ex);
-        }
-        catch (HttpRequestException ex)
-        {
-            sw.Stop();
-            _logger.LogWarning(ex,
-                "Bizagi [{Operacion}] error de red ({ElapsedMs}ms)",
-                operacion, sw.ElapsedMilliseconds);
-
-            throw new ExternalServiceException(
-                "BIZAGI_UNAVAILABLE",
-                "El BPM Bizagi no respondió.", ex);
-        }
-    }
-
-    private void AgregarBasicAuth(HttpRequestMessage request)
-    {
-        var credenciales = Convert.ToBase64String(
-            Encoding.UTF8.GetBytes($"{_usuario}:{_password}"));
-        request.Headers.Authorization =
-            new AuthenticationHeaderValue("Basic", credenciales);
+        return Task.CompletedTask;
     }
 }

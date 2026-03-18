@@ -1,0 +1,103 @@
+<mat-sidenav-container class="layout-container">
+
+  <!-- ── Sidebar ── -->
+  <mat-sidenav
+    #sidenav
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="isMobile() ? false : sidebarOpen()"
+    class="sidebar"
+  >
+    <!-- Logo / Marca -->
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-logo">RC</div>
+        <div class="brand-text">
+          <span class="brand-name">Risk</span>
+          <span class="brand-sub">Consulting</span>
+        </div>
+      </div>
+    </div>
+
+    <mat-divider />
+
+    <!-- Navegación -->
+    <nav class="sidebar-nav">
+      <mat-nav-list>
+        @for (item of navItems(); track item.route) {
+          <a
+            mat-list-item
+            [routerLink]="item.route"
+            routerLinkActive="active-link"
+            class="nav-item"
+            [matTooltip]="item.label"
+            matTooltipPosition="right"
+          >
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label }}</span>
+          </a>
+        }
+      </mat-nav-list>
+    </nav>
+
+    <!-- Info de usuario (bottom) -->
+    <div class="sidebar-footer">
+      <mat-divider />
+      @if (perfil(); as p) {
+        <div class="user-info">
+          <div class="user-avatar">{{ p.nombreCompleto.charAt(0).toUpperCase() }}</div>
+          <div class="user-details">
+            <span class="user-name">{{ p.nombreCompleto }}</span>
+            <span class="user-role">{{ p.rol }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  </mat-sidenav>
+
+  <!-- ── Contenido principal ── -->
+  <mat-sidenav-content class="main-content">
+
+    <!-- Topbar / Navbar -->
+    <mat-toolbar class="topbar">
+      <button
+        mat-icon-button
+        (click)="isMobile() ? sidenav.toggle() : toggleSidebar()"
+        aria-label="Toggle sidebar"
+        class="menu-btn"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <span class="topbar-title">Risk Consulting</span>
+      <span class="topbar-spacer"></span>
+
+      <!-- Menú de usuario -->
+      @if (perfil(); as p) {
+        <button mat-button [matMenuTriggerFor]="userMenu" class="user-menu-btn">
+          <div class="topbar-avatar">{{ p.nombreCompleto.charAt(0).toUpperCase() }}</div>
+          <span class="topbar-user-name">{{ p.nombreCompleto }}</span>
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <div class="menu-header">
+            <p class="menu-user-name">{{ p.nombreCompleto }}</p>
+            <p class="menu-user-email">{{ p.email }}</p>
+          </div>
+          <mat-divider />
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            Cerrar sesión
+          </button>
+        </mat-menu>
+      }
+    </mat-toolbar>
+
+    <!-- Área de contenido -->
+    <div class="page-content">
+      <router-outlet />
+    </div>
+
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

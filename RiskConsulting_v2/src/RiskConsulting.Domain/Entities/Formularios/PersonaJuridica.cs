@@ -9,6 +9,7 @@ public class PersonaJuridica
     public DateTime? FechaConstitucion { get; set; }
     public int? IdPaisConstitucion { get; set; }
     public int? IdCiiu { get; set; }
+    public string? TipoSociedad { get; set; }
     public string? Email { get; set; }
     public string? Telefono { get; set; }
     public string? DireccionPrincipal { get; set; }

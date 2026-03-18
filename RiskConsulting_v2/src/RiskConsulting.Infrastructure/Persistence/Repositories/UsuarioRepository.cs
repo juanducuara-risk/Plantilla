@@ -84,4 +84,58 @@ public class UsuarioRepository : IUsuarioRepository
         _context.Usuarios.Update(usuario);
         await _context.SaveChangesAsync(ct);
     }
+
+    public async Task<UsuarioExterno> AddUsuarioExternoAsync(UsuarioExterno usuarioExterno, CancellationToken ct)
+    {
+        _context.UsuariosExternos.Add(usuarioExterno);
+        await _context.SaveChangesAsync(ct);
+        return usuarioExterno;
+    }
+
+    public async Task UpdateUsuarioExternoAsync(UsuarioExterno usuarioExterno, CancellationToken ct)
+    {
+        _context.UsuariosExternos.Update(usuarioExterno);
+        await _context.SaveChangesAsync(ct);
+    }
+
+    public async Task<bool> ExisteEmailExternoAsync(string email, CancellationToken ct)
+    {
+        return await _context.UsuariosExternos.AnyAsync(u => u.Email == email, ct);
+    }
+
+    public async Task<UsuarioExterno?> GetExternoByIdAsync(int id, CancellationToken ct)
+    {
+        return await _context.UsuariosExternos.FindAsync([id], ct);
+    }
+
+    public async Task<IReadOnlyList<UsuarioExterno>> GetExternosPaginadosAsync(
+        int page, int pageSize, string? filtro, CancellationToken ct)
+    {
+        var query = _context.UsuariosExternos.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filtro))
+            query = query.Where(u =>
+                u.Nombres.Contains(filtro) ||
+                u.Email.Contains(filtro) ||
+                u.Identificacion.Contains(filtro));
+
+        return await query
+            .OrderBy(u => u.Nombres)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+    }
+
+    public async Task<int> GetExternosTotalCountAsync(string? filtro, CancellationToken ct)
+    {
+        var query = _context.UsuariosExternos.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filtro))
+            query = query.Where(u =>
+                u.Nombres.Contains(filtro) ||
+                u.Email.Contains(filtro) ||
+                u.Identificacion.Contains(filtro));
+
+        return await query.CountAsync(ct);
+    }
 }

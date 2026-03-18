@@ -1,3 +1,5 @@
+using RiskConsulting.Domain.Entities.Declaraciones;
+
 namespace RiskConsulting.Domain.Entities.Formularios;
 
 public class FormularioDatosBasicos
@@ -17,4 +19,8 @@ public class FormularioDatosBasicos
     // Navegación
     public PersonaNatural? PersonaNatural { get; set; }
     public PersonaJuridica? PersonaJuridica { get; set; }
+    public InformacionFinanciera? InformacionFinanciera { get; set; }
+    public InformacionPep? InformacionPep { get; set; }
+    public ICollection<Accionista> Accionistas { get; set; } = new List<Accionista>();
+    public ICollection<DeclaracionFormulario> DeclaracionesFormulario { get; set; } = new List<DeclaracionFormulario>();
 }

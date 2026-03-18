@@ -21,12 +21,16 @@ public static class DependencyInjection
                 configuration.GetConnectionString("DefaultConnection"),
                 b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)));
 
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IFormularioRepository, FormularioRepository>();
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IHistorialFormularioRepository, HistorialFormularioRepository>();
+        services.AddScoped<IDeclaracionRepository, DeclaracionRepository>();
 
         services.AddScoped<IScoringRepository,  ScoringRepository>();
 
+        services.AddScoped<IEmailService,      EmailService>();
         services.AddScoped<IPasswordHasher,    PasswordHasher>();
         services.AddScoped<IJwtTokenService,   JwtTokenService>();
         services.AddScoped<IScoringPdfService,    ScoringPdfService>();

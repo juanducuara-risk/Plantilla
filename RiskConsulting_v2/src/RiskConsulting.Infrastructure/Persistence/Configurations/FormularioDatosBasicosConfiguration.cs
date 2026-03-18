@@ -24,5 +24,21 @@ public class FormularioDatosBasicosConfiguration : IEntityTypeConfiguration<Form
         builder.HasOne(x => x.PersonaJuridica)
             .WithOne(x => x.Formulario)
             .HasForeignKey<PersonaJuridica>(x => x.IdFormulario);
+
+        builder.HasOne(x => x.InformacionFinanciera)
+            .WithOne(x => x.Formulario)
+            .HasForeignKey<InformacionFinanciera>(x => x.IdFormulario);
+
+        builder.HasOne(x => x.InformacionPep)
+            .WithOne(x => x.Formulario)
+            .HasForeignKey<InformacionPep>(x => x.IdFormulario);
+
+        builder.HasMany(x => x.Accionistas)
+            .WithOne(x => x.Formulario)
+            .HasForeignKey(x => x.IdFormulario);
+
+        builder.HasMany(x => x.DeclaracionesFormulario)
+            .WithOne()
+            .HasForeignKey(x => x.IdFormulario);
     }
 }

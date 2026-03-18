@@ -1,0 +1,131 @@
+<div class="scoring-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Dashboard de Scoring</h1>
+      <p class="page-subtitle">Calcule el riesgo SAGRILAFT / PTEE para formularios aprobados</p>
+    </div>
+    <button mat-stroked-button (click)="cargar()" class="refresh-btn">
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </div>
+
+  <!-- Loading -->
+  @if (cargando()) {
+    <div class="loading-state">
+      <mat-spinner [diameter]="48" />
+    </div>
+  }
+
+  <!-- Empty state -->
+  @else if (filas().length === 0) {
+    <div class="empty-state">
+      <mat-icon>analytics</mat-icon>
+      <p>No hay formularios aprobados pendientes de scoring.</p>
+    </div>
+  }
+
+  <!-- Tabla -->
+  @else {
+    <div class="table-card">
+      <table class="scoring-table">
+        <thead>
+          <tr>
+            <th>N.°</th>
+            <th>Nombre</th>
+            <th>Documento</th>
+            <th>Tipo</th>
+            <th>Fecha Aprobación</th>
+            <th>Scoring</th>
+            <th class="text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of filas(); track fila.formulario.idFormulario) {
+            <tr>
+              <td class="id-cell">{{ fila.formulario.idFormulario }}</td>
+              <td class="name-cell">{{ fila.formulario.nombreCompleto }}</td>
+              <td>{{ fila.formulario.documento }}</td>
+              <td>{{ fila.formulario.tipoFormulario }}</td>
+              <td class="date-cell">{{ fila.formulario.fechaUltimaModificacion | date:'dd/MM/yyyy' }}</td>
+
+              <!-- Resultado scoring -->
+              <td class="scoring-cell">
+                @if (fila.calculando) {
+                  <mat-spinner [diameter]="20" />
+                } @else if (fila.resultado) {
+                  <div class="scoring-result">
+                    <span class="nivel-badge nivel-{{ fila.resultado.nivelRiesgo.toLowerCase().replace('_', '-') }}">
+                      {{ nivelLabel(fila.resultado.nivelRiesgo) }}
+                    </span>
+                    <div class="puntajes">
+                      <span class="puntaje-item" matTooltip="Puntaje SAGRILAFT">
+                        <span class="puntaje-label">S</span>{{ fila.resultado.totalSAGRILAFT }}
+                      </span>
+                      <span class="puntaje-sep">/</span>
+                      <span class="puntaje-item" matTooltip="Puntaje PTEE">
+                        <span class="puntaje-label">P</span>{{ fila.resultado.totalPTEE }}
+                      </span>
+                    </div>
+                  </div>
+                } @else {
+                  <span class="sin-scoring">Sin calcular</span>
+                }
+              </td>
+
+              <!-- Acciones -->
+              <td class="actions-cell">
+                <div class="actions">
+                  <button
+                    mat-icon-button
+                    color="primary"
+                    matTooltip="Calcular scoring"
+                    (click)="abrirDialogo(fila)"
+                    [disabled]="fila.calculando"
+                  >
+                    <mat-icon>calculate</mat-icon>
+                  </button>
+                  @if (fila.resultado) {
+                    <button
+                      mat-icon-button
+                      matTooltip="Descargar reporte PDF"
+                      (click)="descargarPdf(fila)"
+                      class="pdf-btn"
+                    >
+                      <mat-icon>picture_as_pdf</mat-icon>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+
+            <!-- Detalle de factores (expandido tras calcular) -->
+            @if (fila.resultado) {
+              <tr class="factores-row">
+                <td colspan="7">
+                  <div class="factores-container">
+                    <span class="factores-title">Factores de riesgo:</span>
+                    <div class="factores-list">
+                      @for (factor of fila.resultado.factores; track factor.nombre) {
+                        <div class="factor-chip" [matTooltip]="factor.descripcion">
+                          <span class="factor-nombre">{{ factor.nombre }}</span>
+                          <span class="factor-puntaje nivel-puntaje-{{ factor.puntaje }}">{{ factor.puntaje }}</span>
+                        </div>
+                      }
+                    </div>
+                    <span class="fecha-calculo">
+                      Calculado: {{ fila.resultado.fechaCalculo | date:'dd/MM/yyyy HH:mm' }}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>

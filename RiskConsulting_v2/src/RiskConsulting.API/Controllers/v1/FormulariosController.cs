@@ -5,12 +5,16 @@ using Microsoft.AspNetCore.Mvc;
 using RiskConsulting.Application.Common.Models;
 using RiskConsulting.API.Controllers.v1.Requests;
 using RiskConsulting.Application.Formularios.Commands.AprobarFormulario;
+using RiskConsulting.Application.Formularios.Commands.AutoGuardarFormulario;
+using RiskConsulting.Application.Formularios.Commands.CorregirFormulario;
 using RiskConsulting.Application.Formularios.Commands.CrearFormulario;
+using RiskConsulting.Application.Formularios.Commands.DevolverAContraparte;
 using RiskConsulting.Application.Formularios.Commands.EnviarARevision;
 using RiskConsulting.Application.Formularios.Commands.RechazarFormulario;
 using RiskConsulting.Application.Formularios.Dtos;
 using RiskConsulting.Application.Formularios.Queries.GetFormularioPorId;
 using RiskConsulting.Application.Formularios.Queries.GetFormulariosUsuario;
+using RiskConsulting.Application.Formularios.Queries.GetHistorialEstados;
 using RiskConsulting.Domain.Enums;
 
 namespace RiskConsulting.API.Controllers.v1;
@@ -121,6 +125,80 @@ public sealed class FormulariosController : ControllerBase
 
         var result = await _sender.Send(
             new RechazarFormularioCommand(id, idUsuario, request.MotivoRechazo), ct);
+
+        return Ok(ApiResponse.Ok(result));
+    }
+
+    [HttpPatch("{id:int}/auto-guardar")]
+    [ProducesResponseType(typeof(ApiResponse<FormularioSummaryDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> AutoGuardar(
+        int id,
+        [FromBody] AutoGuardarFormularioRequest request,
+        CancellationToken ct = default)
+    {
+        var (idUsuario, _) = ExtraerClaims();
+
+        var result = await _sender.Send(new AutoGuardarFormularioCommand(
+            id, idUsuario,
+            // Persona Natural
+            request.PrimerNombre, request.SegundoNombre, request.PrimerApellido, request.SegundoApellido,
+            request.FechaNacimiento, request.LugarNacimiento, request.IdPaisNacionalidad,
+            request.IdEstadoCivil, request.IdProfesion, request.Cargo, request.EmailPersona, request.Telefono,
+            // Persona Jurídica
+            request.RazonSocial, request.NombreComercial, request.FechaConstitucion,
+            request.IdPaisConstitucion, request.IdCiiu, request.TipoSociedad,
+            request.EmailJuridica, request.TelefonoJuridico, request.DireccionPrincipal,
+            // Información Financiera
+            request.IngresosMensuales, request.EgresosMensuales,
+            request.TotalActivos, request.TotalPasivos, request.Patrimonio,
+            request.ActividadEconomica, request.FuenteIngresos,
+            request.RealizaOperacionesMonedaExtranjera, request.MonedaExtranjera, request.MontoOperacionesME,
+            request.RealizaOperacionesEfectivo, request.MontoOperacionesEfectivo,
+            // Información PEP
+            request.EsPep, request.CargoPep, request.EntidadPep, request.TieneFamiliaresPep), ct);
+
+        return Ok(ApiResponse.Ok(result));
+    }
+
+    [HttpPatch("{id:int}/devolver-contraparte")]
+    [ProducesResponseType(typeof(ApiResponse<FormularioSummaryDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DevolverAContraparte(
+        int id,
+        [FromBody] DevolverAContraparteRequest request,
+        CancellationToken ct = default)
+    {
+        var (idUsuario, idRol) = ExtraerClaims();
+
+        var result = await _sender.Send(
+            new DevolverAContraparteCommand(id, idUsuario, idRol, request.ObservacionDevolucion), ct);
+
+        return Ok(ApiResponse.Ok(result));
+    }
+
+    [HttpPatch("{id:int}/corregir")]
+    [ProducesResponseType(typeof(ApiResponse<FormularioSummaryDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Corregir(int id, CancellationToken ct = default)
+    {
+        var (idUsuario, _) = ExtraerClaims();
+
+        var result = await _sender.Send(new CorregirFormularioCommand(id, idUsuario), ct);
+
+        return Ok(ApiResponse.Ok(result));
+    }
+
+    [HttpGet("{id:int}/historial")]
+    [ProducesResponseType(typeof(ApiResponse<List<HistorialEstadoDto>>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetHistorial(int id, CancellationToken ct = default)
+    {
+        var (idUsuario, idRol) = ExtraerClaims();
+
+        var result = await _sender.Send(new GetHistorialEstadosQuery(id, idUsuario, idRol), ct);
 
         return Ok(ApiResponse.Ok(result));
     }
