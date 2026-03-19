@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using RiskConsulting.API.Middleware;
@@ -106,10 +107,11 @@ try
         });
     }
 
-    // ── Seeding inicial ───────────────────────────────────────────────────────
+    // ── Migraciones y seeding inicial ─────────────────────────────────────────
     using (var scope = app.Services.CreateScope())
     {
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await db.Database.MigrateAsync();
         await UsuarioSeeder.SeedAsync(db);
     }
 

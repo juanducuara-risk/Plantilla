@@ -12,11 +12,12 @@ public static class UsuarioSeeder
 
         var usuarios = new List<(string Nombre, string User, string Email, RolEnum Rol, string Password)>
         {
-            ("Administrador",          "admin",       "admin@riskconsulting.com",       RolEnum.Administrador,        "Admin123!"),
-            ("Juan Pérez",             "jperez",      "jperez@riskconsulting.com",       RolEnum.VerificadorDM,        "VerifDM123!"),
-            ("María González",         "mgonzalez",   "mgonzalez@riskconsulting.com",    RolEnum.VerificadorDM,        "VerifDM123!"),
+            ("Administrador",          "admin",       "admin@riskconsulting.com",       RolEnum.Administrador,         "Admin123!"),
+            ("Juan Pérez",             "jperez",      "jperez@riskconsulting.com",       RolEnum.VerificadorDM,         "VerifDM123!"),
+            ("María González",         "mgonzalez",   "mgonzalez@riskconsulting.com",    RolEnum.VerificadorDM,         "VerifDM123!"),
             ("Carlos Ramírez",         "cramirez",    "cramirez@riskconsulting.com",     RolEnum.VerificadorCompliance, "Compliance123!"),
             ("Ana Torres",             "atorres",     "atorres@riskconsulting.com",      RolEnum.VerificadorCompliance, "Compliance123!"),
+            ("Cliente Demo",           "cliente",     "cliente@riskconsulting.com",      RolEnum.UsuarioExterno,        "Cliente123!"),
         };
 
         var entidades = usuarios.Select(u => new Usuario
