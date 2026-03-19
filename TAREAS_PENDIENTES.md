@@ -650,11 +650,11 @@ El componente `recuperar-contrasenia.component.ts` muestra "Módulo en construcc
 
 **Archivos a modificar**
 - `features/auth/recuperar-contrasenia/recuperar-contrasenia.component.ts` → pantalla de solicitud
-**Archivos a crear**
-- `features/auth/confirmar-recuperacion/confirmar-recuperacion.component.ts`
-**Archivos a modificar**
 - `app.routes.ts` → agregar ruta `/auth/confirmar-recuperacion`
 - `core/services/auth.service.ts` → agregar métodos para los dos endpoints
+
+**Archivos a crear**
+- `features/auth/confirmar-recuperacion/confirmar-recuperacion.component.ts`
 
 **Prompt**
 ```
