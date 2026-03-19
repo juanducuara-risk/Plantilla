@@ -6,7 +6,7 @@ import { AccesoDenegadoComponent } from './features/acceso-denegado/acceso-deneg
 import { MainLayoutComponent } from './shared/layout/main-layout.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
 
   // ── Rutas públicas (sin layout) ───────────────────────────────────────────
   {
@@ -25,6 +25,11 @@ export const routes: Routes = [
     component: MainLayoutComponent,
     canActivate: [authGuard],
     children: [
+      {
+        path: 'home',
+        loadComponent: () =>
+          import('./features/home/home.component').then(m => m.HomeComponent),
+      },
       {
         path: 'formularios',
         loadChildren: () => import('./features/formularios/formularios.routes'),

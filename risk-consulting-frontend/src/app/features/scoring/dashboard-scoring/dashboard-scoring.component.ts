@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -25,7 +25,6 @@ interface FilaScoring {
   standalone: true,
   imports: [
     DatePipe,
-    DecimalPipe,
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,

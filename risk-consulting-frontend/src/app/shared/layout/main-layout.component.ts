@@ -24,6 +24,12 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   {
+    label: 'Inicio',
+    icon: 'home',
+    route: '/home',
+    roles: ['Administrador', 'VerificadorDM', 'VerificadorCompliance'],
+  },
+  {
     label: 'Formularios',
     icon: 'description',
     route: '/formularios',

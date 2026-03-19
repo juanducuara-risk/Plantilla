@@ -1,0 +1,136 @@
+<!-- ── Hero Banner ──────────────────────────────────────────────────────── -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <p class="hero-saludo">{{ saludo() }}, {{ primerNombre() }}</p>
+      <h1 class="hero-titulo">Gestión de Riesgo y Cumplimiento</h1>
+      <span class="hero-rol">
+        <mat-icon class="rol-icon">verified_user</mat-icon>
+        {{ rolLabel(rol()) }}
+      </span>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-date-card">
+        <mat-icon class="date-icon">calendar_today</mat-icon>
+        <div>
+          <span class="date-label">Hoy</span>
+          <span class="date-value">{{ hoy | date:'EEEE, d MMMM yyyy' }}</span>
+        </div>
+      </div>
+      <div class="hero-illustration">
+        <mat-icon>shield</mat-icon>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Contenido Principal ─────────────────────────────────────────────── -->
+<div class="page-content">
+
+  <!-- Stat Cards -->
+  @if (cargando()) {
+    <div class="loading-wrap">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Cargando información…</p>
+    </div>
+  } @else {
+    <div class="stats-grid">
+      @for (s of stats(); track s.label) {
+        <div class="stat-card" [style.--c]="s.color" [style.--bg]="s.bg">
+          <div class="stat-icon">
+            <mat-icon>{{ s.icon }}</mat-icon>
+          </div>
+          <div class="stat-body">
+            <span class="stat-value">{{ s.value }}</span>
+            <span class="stat-label">{{ s.label }}</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Acciones Rápidas -->
+    @if (acciones().length) {
+      <section class="section">
+        <div class="section-header">
+          <mat-icon>bolt</mat-icon>
+          <h2>Acceso Rápido</h2>
+        </div>
+        <div class="actions-grid">
+          @for (a of acciones(); track a.route) {
+            <a [routerLink]="a.route" class="action-card">
+              <div class="action-icon">
+                <mat-icon>{{ a.icon }}</mat-icon>
+              </div>
+              <div class="action-body">
+                <span class="action-label">{{ a.label }}</span>
+                <span class="action-desc">{{ a.descripcion }}</span>
+              </div>
+              <mat-icon class="action-arrow">chevron_right</mat-icon>
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Formularios Recientes -->
+    @if (recientes().length) {
+      <section class="section">
+        <div class="section-header">
+          <mat-icon>history</mat-icon>
+          <h2>Formularios Recientes</h2>
+          <a routerLink="/formularios" class="ver-todos">
+            Ver todos
+            <mat-icon>arrow_forward</mat-icon>
+          </a>
+        </div>
+
+        <div class="table-card">
+          <table class="tabla-recientes">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Tipo</th>
+                <th>Documento</th>
+                <th>Estado</th>
+                <th>Última modificación</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of recientes(); track f.idFormulario) {
+                <tr>
+                  <td class="td-nombre">{{ f.nombreCompleto }}</td>
+                  <td>
+                    <span class="badge badge-tipo">{{ f.tipoFormulario }}</span>
+                  </td>
+                  <td class="td-doc">{{ f.documento }}</td>
+                  <td>
+                    <span
+                      class="badge"
+                      [style.color]="estadoColor(f.estado)"
+                      [style.background]="estadoBg(f.estado)"
+                    >
+                      {{ estadoLabel(f.estado) }}
+                    </span>
+                  </td>
+                  <td class="td-fecha">{{ f.fechaUltimaModificacion | date:'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    } @else {
+      <section class="section">
+        <div class="empty-state">
+          <mat-icon>inbox</mat-icon>
+          <p>No hay formularios registrados aún.</p>
+          <a routerLink="/formularios" mat-flat-button color="primary">
+            Crear primer formulario
+          </a>
+        </div>
+      </section>
+    }
+  }
+
+</div>

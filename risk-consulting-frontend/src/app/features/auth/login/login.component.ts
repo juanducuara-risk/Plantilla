@@ -15,9 +15,9 @@ import { ApiError } from '../../../core/models/api-response.model';
 import { RolUsuario } from '../../../core/models/auth.model';
 
 const RUTA_POR_ROL: Record<RolUsuario, string> = {
-  Administrador:          '/contrapartes',
-  VerificadorDM:          '/revisiones/bandeja-dm',
-  VerificadorCompliance:  '/revisiones/bandeja-compliance',
+  Administrador:          '/home',
+  VerificadorDM:          '/home',
+  VerificadorCompliance:  '/home',
   UsuarioExterno:         '/contraparte/dashboard',
 };
 
